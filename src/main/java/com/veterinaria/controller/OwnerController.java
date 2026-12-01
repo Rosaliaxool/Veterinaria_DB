@@ -23,6 +23,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/owners")
 @RequiredArgsConstructor
+@SecurityRequirement(name = "BearerAuth")
 @Tag(name = "2. Propietarios (Catálogo)", description = "Operaciones CRUD para la gestión de propietarios o clientes de la veterinaria")
 public class OwnerController {
 
@@ -93,6 +94,8 @@ public class OwnerController {
     )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Propietario encontrado"),
+            @ApiResponse(responseCode = "401", description = "No autorizado - Token JWT ausente o inválido"),
+            @ApiResponse(responseCode = "403", description = "Acceso prohibido"),
             @ApiResponse(responseCode = "404", description = "Propietario no encontrado")
     })
     @GetMapping("/{id}")
@@ -107,7 +110,9 @@ public class OwnerController {
             description = "Devuelve el catálogo completo de dueños registrados en el sistema."
     )
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Listado obtenido correctamente")
+            @ApiResponse(responseCode = "200", description = "Listado obtenido correctamente"),
+            @ApiResponse(responseCode = "401", description = "No autorizado - Token JWT ausente o inválido"),
+            @ApiResponse(responseCode = "403", description = "Acceso prohibido")
     })
     @GetMapping
     public ResponseEntity<List<OwnerDTO>> findAll() {

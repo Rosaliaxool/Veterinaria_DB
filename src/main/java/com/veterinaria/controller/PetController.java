@@ -23,6 +23,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/pets")
 @RequiredArgsConstructor
+@SecurityRequirement(name = "BearerAuth")
 @Tag(name = "3. Mascotas (Catálogo)", description = "Operaciones CRUD para la gestión de pacientes caninos, felinos y otras mascotas")
 public class PetController {
 
@@ -94,6 +95,8 @@ public class PetController {
     )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Mascota encontrada"),
+            @ApiResponse(responseCode = "401", description = "No autorizado - Token JWT ausente o inválido"),
+            @ApiResponse(responseCode = "403", description = "Acceso prohibido"),
             @ApiResponse(responseCode = "404", description = "Mascota no encontrada")
     })
     @GetMapping("/{id}")
@@ -108,7 +111,9 @@ public class PetController {
             description = "Devuelve el catálogo de todos los pacientes registrados en la clínica."
     )
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Listado de mascotas obtenido con éxito")
+            @ApiResponse(responseCode = "200", description = "Listado de mascotas obtenido con éxito"),
+            @ApiResponse(responseCode = "401", description = "No autorizado - Token JWT ausente o inválido"),
+            @ApiResponse(responseCode = "403", description = "Acceso prohibido")
     })
     @GetMapping
     public ResponseEntity<List<PetDTO>> findAll() {
@@ -120,7 +125,9 @@ public class PetController {
             description = "Filtra y devuelve todos los pacientes que pertenecen a un cliente específico."
     )
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Mascotas del propietario encontradas")
+            @ApiResponse(responseCode = "200", description = "Mascotas del propietario encontradas"),
+            @ApiResponse(responseCode = "401", description = "No autorizado - Token JWT ausente o inválido"),
+            @ApiResponse(responseCode = "403", description = "Acceso prohibido")
     })
     @GetMapping("/owner/{ownerId}")
     public ResponseEntity<List<PetDTO>> findByOwnerId(

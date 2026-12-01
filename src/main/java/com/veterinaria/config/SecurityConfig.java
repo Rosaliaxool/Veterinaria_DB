@@ -53,10 +53,7 @@ public class SecurityConfig {
                                 "/swagger-resources/**",
                                 "/webjars/**"
                         ).permitAll()
-                        // Consultas públicas de lectura para catálogos
-                        .requestMatchers(HttpMethod.GET, "/api/v1/pets/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/v1/owners/**").permitAll()
-                        // Todos los demás endpoints (creación, edición, eliminación y citas médicas) requieren JWT
+                        // TODOS los endpoints de la API requieren autenticación con JWT
                         .anyRequest().authenticated()
                 );
 
