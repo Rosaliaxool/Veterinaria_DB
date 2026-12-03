@@ -35,6 +35,8 @@ public class MedicalAppointmentDTO {
     @NotNull(message = "El ID de la mascota es requerido")
     private Long petId;
 
+    private Long ownerId;
+
     private String petName;
     private String ownerName;
 

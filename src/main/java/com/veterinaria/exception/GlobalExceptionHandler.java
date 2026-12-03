@@ -29,13 +29,27 @@ public class GlobalExceptionHandler {
 
         ErrorResponseDTO error = ErrorResponseDTO.builder()
                 .timestamp(LocalDateTime.now())
-                .status(HttpStatus.NOT_FOUND.value())
                 .error(HttpStatus.NOT_FOUND.getReasonPhrase())
                 .message(ex.getMessage())
                 .path(request.getRequestURI())
                 .build();
 
         return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
+    }
+
+    // 409 - Recurso Duplicado / Conflicto
+    @ExceptionHandler(DuplicateResourceException.class)
+    public ResponseEntity<ErrorResponseDTO> handleDuplicateResourceException(
+            DuplicateResourceException ex, HttpServletRequest request) {
+
+        ErrorResponseDTO error = ErrorResponseDTO.builder()
+                .timestamp(LocalDateTime.now())
+                .error(HttpStatus.CONFLICT.getReasonPhrase())
+                .message(ex.getMessage())
+                .path(request.getRequestURI())
+                .build();
+
+        return new ResponseEntity<>(error, HttpStatus.CONFLICT);
     }
 
     // 400 - Errores de Validación de @Valid en los DTOs
@@ -52,7 +66,6 @@ public class GlobalExceptionHandler {
 
         ErrorResponseDTO error = ErrorResponseDTO.builder()
                 .timestamp(LocalDateTime.now())
-                .status(HttpStatus.BAD_REQUEST.value())
                 .error(HttpStatus.BAD_REQUEST.getReasonPhrase())
                 .message("Error de validación en uno o más campos enviados")
                 .path(request.getRequestURI())
@@ -69,7 +82,6 @@ public class GlobalExceptionHandler {
 
         ErrorResponseDTO error = ErrorResponseDTO.builder()
                 .timestamp(LocalDateTime.now())
-                .status(HttpStatus.BAD_REQUEST.value())
                 .error(HttpStatus.BAD_REQUEST.getReasonPhrase())
                 .message("El formato del JSON enviado es inválido o contiene tipos de datos incorrectos")
                 .path(request.getRequestURI())
@@ -85,7 +97,6 @@ public class GlobalExceptionHandler {
 
         ErrorResponseDTO error = ErrorResponseDTO.builder()
                 .timestamp(LocalDateTime.now())
-                .status(HttpStatus.BAD_REQUEST.value())
                 .error(HttpStatus.BAD_REQUEST.getReasonPhrase())
                 .message(String.format("El parámetro '%s' debe ser de tipo %s", ex.getName(),
                         ex.getRequiredType() != null ? ex.getRequiredType().getSimpleName() : "válido"))
@@ -102,7 +113,6 @@ public class GlobalExceptionHandler {
 
         ErrorResponseDTO error = ErrorResponseDTO.builder()
                 .timestamp(LocalDateTime.now())
-                .status(HttpStatus.BAD_REQUEST.value())
                 .error(HttpStatus.BAD_REQUEST.getReasonPhrase())
                 .message("Violación de integridad de datos: el registro contiene datos duplicados o viola una restricción de clave foránea")
                 .path(request.getRequestURI())
@@ -118,7 +128,6 @@ public class GlobalExceptionHandler {
 
         ErrorResponseDTO error = ErrorResponseDTO.builder()
                 .timestamp(LocalDateTime.now())
-                .status(HttpStatus.UNAUTHORIZED.value())
                 .error(HttpStatus.UNAUTHORIZED.getReasonPhrase())
                 .message("Nombre de usuario o contraseña incorrectos")
                 .path(request.getRequestURI())
@@ -134,7 +143,6 @@ public class GlobalExceptionHandler {
 
         ErrorResponseDTO error = ErrorResponseDTO.builder()
                 .timestamp(LocalDateTime.now())
-                .status(HttpStatus.UNAUTHORIZED.value())
                 .error(HttpStatus.UNAUTHORIZED.getReasonPhrase())
                 .message("Autenticación requerida para acceder a este recurso: " + ex.getMessage())
                 .path(request.getRequestURI())
@@ -150,7 +158,6 @@ public class GlobalExceptionHandler {
 
         ErrorResponseDTO error = ErrorResponseDTO.builder()
                 .timestamp(LocalDateTime.now())
-                .status(HttpStatus.FORBIDDEN.value())
                 .error(HttpStatus.FORBIDDEN.getReasonPhrase())
                 .message("No tienes permisos suficientes para realizar esta acción")
                 .path(request.getRequestURI())
@@ -166,7 +173,6 @@ public class GlobalExceptionHandler {
 
         ErrorResponseDTO error = ErrorResponseDTO.builder()
                 .timestamp(LocalDateTime.now())
-                .status(HttpStatus.BAD_REQUEST.value())
                 .error(HttpStatus.BAD_REQUEST.getReasonPhrase())
                 .message(ex.getMessage())
                 .path(request.getRequestURI())
@@ -182,7 +188,6 @@ public class GlobalExceptionHandler {
 
         ErrorResponseDTO error = ErrorResponseDTO.builder()
                 .timestamp(LocalDateTime.now())
-                .status(HttpStatus.INTERNAL_SERVER_ERROR.value())
                 .error(HttpStatus.INTERNAL_SERVER_ERROR.getReasonPhrase())
                 .message("Ocurrió un error interno en el servidor: " + ex.getMessage())
                 .path(request.getRequestURI())

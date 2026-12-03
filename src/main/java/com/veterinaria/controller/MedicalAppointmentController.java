@@ -24,7 +24,7 @@ import java.util.List;
 @RequestMapping("/api/v1/appointments")
 @RequiredArgsConstructor
 @SecurityRequirement(name = "BearerAuth") // Candado obligatorio en Swagger UI
-@Tag(name = "4. Citas Médicas (Flujo Maestro-Detalle)", description = "Gestión integral de consultas veterinarias y persistencia en cascada de detalles y tratamientos")
+@Tag(name = "5. Citas Médicas (Flujo Maestro-Detalle)", description = "Gestión integral de consultas veterinarias y persistencia en cascada de detalles y tratamientos")
 public class MedicalAppointmentController {
 
     private final MedicalAppointmentService appointmentService;

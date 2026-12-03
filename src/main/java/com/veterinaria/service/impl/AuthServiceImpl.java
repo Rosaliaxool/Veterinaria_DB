@@ -1,8 +1,11 @@
 package com.veterinaria.service.impl;
 
+import com.veterinaria.exception.DuplicateResourceException;
+import com.veterinaria.exception.ResourceNotFoundException;
 import com.veterinaria.model.dto.AuthResponseDTO;
 import com.veterinaria.model.dto.LoginRequestDTO;
 import com.veterinaria.model.dto.RegisterRequestDTO;
+import com.veterinaria.model.dto.UserDTO;
 import com.veterinaria.model.entity.User;
 import com.veterinaria.repository.UserRepository;
 import com.veterinaria.security.JwtTokenProvider;
@@ -17,7 +20,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -54,12 +59,16 @@ public class AuthServiceImpl implements AuthService {
     @Override
     @Transactional
     public String register(RegisterRequestDTO registerDto) {
+        if (registerDto.getId() != null && userRepository.existsById(registerDto.getId())) {
+            throw new DuplicateResourceException("Ya existe un usuario registrado con el ID: " + registerDto.getId());
+        }
+
         if (userRepository.existsByUsername(registerDto.getUsername())) {
-            throw new IllegalArgumentException("El nombre de usuario ya está en uso");
+            throw new DuplicateResourceException("El nombre de usuario ya está en uso");
         }
 
         if (userRepository.existsByEmail(registerDto.getEmail())) {
-            throw new IllegalArgumentException("El correo electrónico ya está registrado");
+            throw new DuplicateResourceException("El correo electrónico ya está registrado");
         }
 
         Set<String> roles = registerDto.getRoles();
@@ -77,5 +86,76 @@ public class AuthServiceImpl implements AuthService {
 
         userRepository.save(user);
         return "Usuario registrado exitosamente";
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<UserDTO> findAllUsers() {
+        return userRepository.findAll().stream()
+                .map(this::mapToDTO)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public UserDTO findUserById(Long id) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado con id: " + id));
+        return mapToDTO(user);
+    }
+
+    @Override
+    @Transactional
+    public UserDTO updateUser(Long id, RegisterRequestDTO dto) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado con id: " + id));
+
+        boolean samePassword = dto.getPassword() == null || dto.getPassword().isBlank()
+                || passwordEncoder.matches(dto.getPassword(), user.getPassword());
+        boolean sameRoles = dto.getRoles() == null || dto.getRoles().isEmpty()
+                || java.util.Objects.equals(user.getRoles(), dto.getRoles());
+
+        if (java.util.Objects.equals(user.getUsername(), dto.getUsername())
+                && java.util.Objects.equals(user.getEmail(), dto.getEmail())
+                && samePassword
+                && sameRoles) {
+            throw new IllegalArgumentException("No se detectaron cambios en los datos del usuario; no es necesario actualizar");
+        }
+
+        if (!user.getUsername().equals(dto.getUsername()) && userRepository.existsByUsername(dto.getUsername())) {
+            throw new DuplicateResourceException("El nombre de usuario ya está en uso");
+        }
+        if (!user.getEmail().equals(dto.getEmail()) && userRepository.existsByEmail(dto.getEmail())) {
+            throw new DuplicateResourceException("El correo electrónico ya está registrado");
+        }
+
+        user.setUsername(dto.getUsername());
+        user.setEmail(dto.getEmail());
+        if (dto.getPassword() != null && !dto.getPassword().isBlank()) {
+            user.setPassword(passwordEncoder.encode(dto.getPassword()));
+        }
+        if (dto.getRoles() != null && !dto.getRoles().isEmpty()) {
+            user.setRoles(dto.getRoles());
+        }
+
+        return mapToDTO(userRepository.save(user));
+    }
+
+    @Override
+    @Transactional
+    public void deleteUser(Long id) {
+        if (!userRepository.existsById(id)) {
+            throw new ResourceNotFoundException("Usuario no encontrado con id: " + id);
+        }
+        userRepository.deleteById(id);
+    }
+
+    private UserDTO mapToDTO(User user) {
+        return UserDTO.builder()
+                .id(user.getId())
+                .username(user.getUsername())
+                .email(user.getEmail())
+                .roles(user.getRoles())
+                .build();
     }
 }

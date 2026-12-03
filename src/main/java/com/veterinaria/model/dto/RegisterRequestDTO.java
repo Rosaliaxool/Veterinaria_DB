@@ -14,6 +14,8 @@ import java.util.Set;
 @Builder
 public class RegisterRequestDTO {
 
+    private Long id;
+
     @NotBlank(message = "El nombre de usuario es requerido")
     @Size(min = 3, max = 50, message = "El usuario debe tener entre 3 y 50 caracteres")
     private String username;

@@ -44,6 +44,11 @@ public class Pet {
     @JsonIgnore
     private Owner owner;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "secondary_owner_id")
+    @JsonIgnore
+    private Owner secondaryOwner;
+
     @OneToMany(mappedBy = "pet", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<MedicalAppointment> appointments = new ArrayList<>();

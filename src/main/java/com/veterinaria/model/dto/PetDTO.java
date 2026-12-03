@@ -31,4 +31,8 @@ public class PetDTO {
     private Long ownerId;
 
     private String ownerName;
+
+    private Long secondaryOwnerId;
+
+    private String secondaryOwnerName;
 }

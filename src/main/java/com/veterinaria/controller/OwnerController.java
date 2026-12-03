@@ -24,7 +24,7 @@ import java.util.List;
 @RequestMapping("/api/v1/owners")
 @RequiredArgsConstructor
 @SecurityRequirement(name = "BearerAuth")
-@Tag(name = "2. Propietarios (Catálogo)", description = "Operaciones CRUD para la gestión de propietarios o clientes de la veterinaria")
+@Tag(name = "3. Propietarios (Catálogo)", description = "Operaciones CRUD para la gestión de propietarios o clientes de la veterinaria")
 public class OwnerController {
 
     private final OwnerService ownerService;

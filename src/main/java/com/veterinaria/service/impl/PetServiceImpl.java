@@ -1,5 +1,6 @@
 package com.veterinaria.service.impl;
 
+import com.veterinaria.exception.DuplicateResourceException;
 import com.veterinaria.exception.ResourceNotFoundException;
 import com.veterinaria.model.dto.PetDTO;
 import com.veterinaria.model.entity.Owner;
@@ -27,6 +28,28 @@ public class PetServiceImpl implements PetService {
         Owner owner = ownerRepository.findById(dto.getOwnerId())
                 .orElseThrow(() -> new ResourceNotFoundException("Propietario no encontrado con id: " + dto.getOwnerId()));
 
+        if (dto.getBirthDate() != null && dto.getAge() != null) {
+            if (petRepository.existsByOwnerIdAndBirthDateAndAge(dto.getOwnerId(), dto.getBirthDate(), dto.getAge())) {
+                throw new DuplicateResourceException(
+                        "El propietario ya tiene registrada una mascota con la misma fecha de nacimiento (" + dto.getBirthDate() + ") y edad (" + dto.getAge() + ")"
+                );
+            }
+            if (petRepository.countByBirthDateAndAge(dto.getBirthDate(), dto.getAge()) >= 2) {
+                throw new DuplicateResourceException(
+                        "Esta mascota ya alcanzó el límite máximo de 2 propietarios registrados"
+                );
+            }
+        }
+
+        Owner secondaryOwner = null;
+        if (dto.getSecondaryOwnerId() != null) {
+            if (dto.getSecondaryOwnerId().equals(dto.getOwnerId())) {
+                throw new IllegalArgumentException("El segundo propietario no puede ser el mismo que el propietario principal");
+            }
+            secondaryOwner = ownerRepository.findById(dto.getSecondaryOwnerId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Segundo propietario no encontrado con id: " + dto.getSecondaryOwnerId()));
+        }
+
         Pet pet = Pet.builder()
                 .name(dto.getName())
                 .species(dto.getSpecies())
@@ -36,6 +59,7 @@ public class PetServiceImpl implements PetService {
                 .weight(dto.getWeight())
                 .birthDate(dto.getBirthDate())
                 .owner(owner)
+                .secondaryOwner(secondaryOwner)
                 .build();
 
         return mapToDTO(petRepository.save(pet));
@@ -46,6 +70,21 @@ public class PetServiceImpl implements PetService {
     public PetDTO update(Long id, PetDTO dto) {
         Pet pet = petRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Mascota no encontrada con id: " + id));
+
+        Long currentSecondaryId = pet.getSecondaryOwner() != null ? pet.getSecondaryOwner().getId() : null;
+        boolean unchanged = java.util.Objects.equals(pet.getOwner().getId(), dto.getOwnerId())
+                && java.util.Objects.equals(currentSecondaryId, dto.getSecondaryOwnerId())
+                && java.util.Objects.equals(pet.getName(), dto.getName())
+                && java.util.Objects.equals(pet.getSpecies(), dto.getSpecies())
+                && java.util.Objects.equals(pet.getBreed(), dto.getBreed())
+                && java.util.Objects.equals(pet.getAge(), dto.getAge())
+                && java.util.Objects.equals(pet.getGender(), dto.getGender())
+                && java.util.Objects.equals(pet.getWeight(), dto.getWeight())
+                && java.util.Objects.equals(pet.getBirthDate(), dto.getBirthDate());
+
+        if (unchanged) {
+            throw new IllegalArgumentException("No se detectaron cambios en los datos de la mascota; no es necesario actualizar");
+        }
 
         if (!pet.getOwner().getId().equals(dto.getOwnerId())) {
             Owner newOwner = ownerRepository.findById(dto.getOwnerId())
@@ -109,6 +148,10 @@ public class PetServiceImpl implements PetService {
                 .birthDate(pet.getBirthDate())
                 .ownerId(pet.getOwner().getId())
                 .ownerName(pet.getOwner().getFirstName() + " " + pet.getOwner().getLastName())
+                .secondaryOwnerId(pet.getSecondaryOwner() != null ? pet.getSecondaryOwner().getId() : null)
+                .secondaryOwnerName(pet.getSecondaryOwner() != null
+                        ? pet.getSecondaryOwner().getFirstName() + " " + pet.getSecondaryOwner().getLastName()
+                        : null)
                 .build();
     }
 }
